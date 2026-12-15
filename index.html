@@ -12,6 +12,18 @@
             box-sizing: border-box;
         }
 
+        @keyframes page-enter {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         body {
             min-height: 100vh;
             margin: 0;
@@ -20,6 +32,7 @@
             overflow: hidden;
             background: #09070b url("ASSETS/background.png") center / cover no-repeat;
             font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+            animation: page-enter 600ms ease-out both;
 
         }
 
@@ -88,7 +101,7 @@
 
 
         .home {
-            width: min(72vw, 1040px, 99vh);
+            width: min(72vw, 1040px);
             height: min(68vh, 720px);
             display: grid;
             grid-template-columns: repeat(12, minmax(0, 2fr));
@@ -97,6 +110,7 @@
         }
 
         .panel {
+            padding: 5px;
             border: 2px solid #fff;
             background: #df83a6;
             transition: transform 0.2s ease;
@@ -116,16 +130,24 @@
             font-size: clamp(16px, 3.2vw, 30px);
             font-weight: 700;
             letter-spacing: 0.06em;
+            align-items: center;
             text-decoration: none;
             text-transform: uppercase;
             -webkit-text-stroke: 0.6px #994465;
         }
+
 
         .panel--top-left {
             grid-column: 1 / span 6;
             background: #09070b url("ASSETS/handoz1.png") center / cover no-repeat;
 
             grid-row: 1;
+        }
+
+        .rsvp1-countdown,
+        .rsvp2-countdown,
+        .photobooth-menu-text {
+            text-align: center;
         }
 
         .panel--top-right {
@@ -197,17 +219,29 @@
             .home {
                 grid-row: 2;
                 width: min(92vw, 520px);
-                height: min(70svh, 680px);
+                height: clamp(320px, 68svh, 620px);
                 grid-template-columns: repeat(6, minmax(0, 1fr));
-                gap: clamp(8px, 2.4vw, 14px);
+                gap: clamp(6px, 1.8vw, 12px);
+            }
+
+            .panel a {
+                min-width: 0;
+                padding: clamp(4px, 1.5vw, 10px);
+                font-size: clamp(10px, 3.6vw, 24px);
+            }
+
+            .panel a p {
+                margin: 0;
+                text-align: center;
+                line-height: 1.05;
             }
 
             .panel--top-left {
-                grid-column: 1 / span 2;
+                grid-column: 1 / span 3;
             }
 
             .panel--top-right {
-                grid-column: 3 / -1;
+                grid-column: 4 / -1;
             }
 
             .panel--center {
@@ -222,6 +256,38 @@
                 grid-column: 5 / -1;
             }
         }
+
+        @media (max-width: 420px) {
+            .panel--bottom-left {
+                grid-column: 1 / span 3;
+            }
+
+            .panel--bottom-right {
+                grid-column: 4 / -1;
+            }
+        }
+
+        @media (max-width: 700px) and (max-height: 500px) {
+            body {
+                row-gap: 8px;
+                padding-bottom: 8px;
+            }
+
+            .home {
+                height: min(56svh, 300px);
+                min-height: 190px;
+            }
+
+            .panel a {
+                font-size: clamp(10px, 3vw, 20px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body {
+                animation: none;
+            }
+        }
     </style>
 </head>
 
@@ -229,16 +295,30 @@
     <header class="masthead">LOCKER42_ID</header>
     <main class="home" aria-label="Locker42 layout">
         <div class="panel ticket panel--top-left">
-            <a href="#">ticketing</a>
+            <a href="#" class="ticket1-link">
+                <p class="rsvp1-countdown"></p>
+            </a>
         </div>
         <div class="panel panel--top-right">
-            <a href="photobooth.html">photobooth</a>
+            <a href="#" class="ticket2-link">
+                <p class="rsvp2-countdown"></p>
+            </a>
         </div>
         <div class="panel panel--center">
             <img src="ASSETS/HANDOZ_LOGO.png" alt="HANDOZ">
         </div>
-        <div class="panel panel--bottom-left"></div>
-        <div class="panel panel--bottom-right"></div>
+        <div class="panel panel--bottom-left">
+            <a href="#" class="photobooth">
+                <p class="photobooth-menu-text"></p>
+            </a>
+        </div>
+        <div class="panel panel--bottom-right">
+            <a href="events.html">
+                <p class="events">
+                    PREVIOUS EVENTS
+                </p>
+            </a>
+        </div>
     </main>
     <footer class="social-footer" aria-label="Social media">
         <span class="social-footer__icon" role="img" aria-label="X">
@@ -258,5 +338,73 @@
         </span>
     </footer>
 </body>
+<script>
+
+    var countDownDate = Date.UTC(2026, 11, 30, 10, 0, 0);
+    var photoboothDate = Date.UTC(2027, 0, 5, 10, 0, 0);
+    var photobooth_countdown = document.querySelectorAll(".photobooth-menu-text");
+    var rsvp1_countdowns = document.querySelectorAll(".rsvp1-countdown");
+    var rsvp2_countdowns = document.querySelectorAll(".rsvp2-countdown");
+    var ticket1_link = document.querySelectorAll(".ticket1-link")
+    var ticket2_link = document.querySelectorAll(".ticket2-link")
+
+    function formatCountdown(distance) {
+        var totalSeconds = Math.max(0, Math.floor(distance / 1000));
+        var days = Math.floor(totalSeconds / (60 * 60 * 24));
+        var hours = Math.floor((totalSeconds % (60 * 60 * 24)) / (60 * 60));
+        var minutes = Math.floor((totalSeconds % (60 * 60)) / 60);
+        var seconds = totalSeconds % 60;
+        var time = String(hours).padStart(2, '0') + "H:" +
+            String(minutes).padStart(2, '0') + "M:" +
+            String(seconds).padStart(2, '0') + "S";
+
+        return days > 0 ? days + "D:" + time : time;
+    }
+
+    function updateCountdowns() {
+        var now = new Date().getTime();
+        var rsvpDistance = countDownDate - now;
+        var photoboothDistance = photoboothDate - now;
+
+        rsvp1_countdowns.forEach(function (rsvp1_countdowns) {
+            rsvp1_countdowns.innerHTML = rsvpDistance <= 0
+                ? "RSVP OPEN"
+                : "RSVP BATCH 1<br>" + formatCountdown(rsvpDistance);
+        });
+        rsvp2_countdowns.forEach(function (rsvp2_countdowns) {
+            rsvp2_countdowns.innerHTML = rsvpDistance <= 0
+                ? "RSVP OPEN"
+                : "RSVP BATCH 2<br>" + formatCountdown(rsvpDistance);
+        });
+        photobooth_countdown.forEach(function (photobooth_countdown) {
+            photobooth_countdown.innerHTML = photoboothDistance <= 0
+                ? "PHOTOBOOTH OPEN"
+                : "PHOTOBOOTH<br>" + formatCountdown(photoboothDistance);
+        });
+
+        if (rsvpDistance <= 0) {
+            ticket1_link.forEach(function (link) {
+                link.href = "https://forms.gle/stdBVTrBwRBNssvb8"
+            });
+            ticket2_link.forEach(function (link) {
+                link.href = "https://forms.gle/eo7UUuGf2xXmG4869"
+            });
+        } else {
+            ticket1_link.forEach(function (link) {
+                link.href = "#"
+            });
+            ticket2_link.forEach(function (link) {
+                link.href = "#"
+            });
+        }
+
+        if (rsvpDistance <= 0 && photoboothDistance <= 0) {
+            clearInterval(countdownInterval);
+        }
+    }
+
+    var countdownInterval = setInterval(updateCountdowns, 1000);
+    updateCountdowns();
+</script>
 
 </html>
