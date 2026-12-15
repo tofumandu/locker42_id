@@ -1,0 +1,308 @@
+:root {
+    --booth-pink: #ef4e9e;
+    --panel-background: #df83a6;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+@keyframes page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    background: #09070b url("ASSETS/background.png") center / cover no-repeat;
+    font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+    animation: page-enter 600ms ease-out both;
+}
+
+.masthead {
+    min-height: clamp(34px, 5vh, 42px);
+    display: grid;
+    place-items: center;
+    background: var(--booth-pink);
+    color: #fff;
+}
+
+.masthead a {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding-left: 1em;
+    color: inherit;
+    font-family: Arial, sans-serif;
+    font-size: clamp(10px, 2.4vw, 15px);
+    font-weight: 300;
+    letter-spacing: 1em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.event-gallery-page {
+    width: min(94vw, 1120px);
+    margin: clamp(18px, 4vh, 36px) auto;
+    flex: 1;
+}
+
+.event-gallery-nav {
+    margin-bottom: 10px;
+}
+
+.event-gallery-nav a {
+    color: #fff;
+    -webkit-text-stroke: 1px var(--booth-pink);
+
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.event-gallery-nav a:hover {
+    text-decoration: underline;
+}
+
+.event-gallery-heading {
+    margin-bottom: clamp(14px, 2vw, 22px);
+    padding: clamp(12px, 2vw, 20px);
+    border: 2px solid #fff;
+    background: var(--booth-pink);
+    color: #fff;
+    text-align: center;
+}
+
+.event-gallery-heading__number {
+    display: block;
+    margin-bottom: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+}
+
+.event-gallery-heading h1 {
+    margin: 0;
+    font-size: clamp(20px, 3vw, 34px);
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    text-transform: uppercase;
+}
+
+.event-gallery-heading p {
+    margin: 8px 0 0;
+    font-family: Arial, sans-serif;
+    font-size: clamp(12px, 1.4vw, 16px);
+    line-height: 1.4;
+}
+
+.gallery-section+.gallery-section {
+    margin-top: clamp(18px, 3vw, 30px);
+}
+
+.gallery-section h2 {
+    margin: 0 0 10px;
+    padding: 8px 12px;
+    border: 2px solid #fff;
+    background: var(--booth-pink);
+    color: #fff;
+    font-size: clamp(15px, 1.8vw, 20px);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+    gap: clamp(8px, 1vw, 12px);
+}
+
+.gallery-item {
+    min-width: 0;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border: 2px solid #fff;
+    background: var(--panel-background);
+}
+
+.gallery-item--video {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+}
+
+.gallery-item a,
+.gallery-item img,
+.gallery-item video {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.gallery-item img,
+.gallery-item video {
+    object-fit: cover;
+}
+
+.gallery-item--video video {
+    height: auto;
+    flex: 0 0 auto;
+    aspect-ratio: 4 / 3;
+    background: #09070b;
+}
+
+.gallery-video-link {
+    padding: 8px;
+    background: var(--booth-pink);
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.gallery-item--video .gallery-video-link {
+    height: auto;
+    flex: 0 0 auto;
+}
+
+.gallery-item a:focus-visible,
+.gallery-item video:focus-visible,
+.gallery-video-link:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -5px;
+}
+
+.event-gallery-status {
+    padding: 16px;
+    border: 2px solid #fff;
+    background: var(--panel-background);
+    color: #fff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+.event-gallery-status[hidden] {
+    display: none;
+}
+
+.photo-lightbox {
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 64px 20px 20px;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+}
+
+.photo-lightbox[open] {
+    display: grid;
+}
+
+.photo-lightbox::backdrop {
+    background: rgb(0 0 0 / 92%);
+}
+
+.photo-lightbox__image {
+    display: block;
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 84px);
+    max-height: calc(100dvh - 84px);
+    border: 2px solid #fff;
+    object-fit: contain;
+}
+
+.photo-lightbox__close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 30px;
+    height: 30px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--booth-pink);
+    color: #fff;
+    cursor: pointer;
+    font: 20px/1 Arial, sans-serif;
+}
+
+.photo-lightbox__close:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.social-footer {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 3vw, 28px);
+    padding: 8px;
+}
+
+.social-footer__icon {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    color: var(--booth-pink);
+    font-size: 22px;
+    line-height: 1;
+    text-decoration: none;
+    transition: transform 0.2s ease;
+}
+
+.social-footer__icon:hover {
+    color: #f091c0;
+    transform: scale(1.2);
+}
+
+@media (max-width: 600px) {
+    .event-gallery-page {
+        width: min(92vw, 480px);
+    }
+
+    .photo-lightbox__close {
+        position: absolute;
+        width: 25px;
+        height: 25px;
+        font: 18px/1 Arial, sans-serif;
+    }
+
+    .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 360px) {
+    .gallery-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body {
+        animation: none;
+    }
+}
