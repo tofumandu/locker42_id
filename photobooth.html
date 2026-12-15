@@ -20,6 +20,18 @@
             box-sizing: border-box;
         }
 
+        @keyframes page-enter {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
         body {
             min-height: 100vh;
             margin: 0;
@@ -28,6 +40,7 @@
             overflow: hidden;
             background: #09070b url("ASSETS/background.png") center / cover no-repeat;
             font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+            animation: page-enter 600ms ease-out both;
         }
 
         .masthead {
@@ -167,6 +180,60 @@
             display: block;
             transform: translate(-50%, -50%);
             object-fit: contain;
+        }
+
+        .photo-frame__slot-numbers {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: auto;
+            height: 90%;
+            max-width: 90%;
+            aspect-ratio: 900 / 1720;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .photo-frame__slot-number {
+            position: absolute;
+            display: grid;
+            place-items: center;
+            width: 44.89%;
+            height: 21.11%;
+            color: #fff;
+            font-size: clamp(16px, 2.5vw, 36px);
+            font-weight: 700;
+            line-height: 1;
+            -webkit-text-stroke: 0.6px #994465;
+            text-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+        }
+
+        .photo-frame__slot-number:nth-child(odd) {
+            left: 3.11%;
+        }
+
+        .photo-frame__slot-number:nth-child(even) {
+            left: 52%;
+        }
+
+        .photo-frame__slot-number:nth-child(-n + 2) {
+            top: 7.44%;
+        }
+
+        .photo-frame__slot-number:nth-child(n + 3):nth-child(-n + 4) {
+            top: 30.7%;
+        }
+
+        .photo-frame__slot-number:nth-child(n + 5):nth-child(-n + 6) {
+            top: 54.01%;
+        }
+
+        .photo-frame__slot-number:nth-child(n + 7) {
+            top: 77.27%;
+        }
+
+        .photo-frame__slot-number[hidden] {
+            display: none;
         }
 
         .camera-preview {
@@ -345,6 +412,12 @@
                 display: none;
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            body {
+                animation: none;
+            }
+        }
     </style>
 </head>
 
@@ -378,6 +451,16 @@
             <div class="photo-frame">
                 <img class="photo-frame__result" id="photo-frame-result" src="ASSETS/FRAME 1.png"
                     alt="Photo preview in FRAME 1">
+                <div class="photo-frame__slot-numbers" aria-hidden="true">
+                    <span class="photo-frame__slot-number">1</span>
+                    <span class="photo-frame__slot-number">2</span>
+                    <span class="photo-frame__slot-number">3</span>
+                    <span class="photo-frame__slot-number">4</span>
+                    <span class="photo-frame__slot-number">5</span>
+                    <span class="photo-frame__slot-number">6</span>
+                    <span class="photo-frame__slot-number">7</span>
+                    <span class="photo-frame__slot-number">8</span>
+                </div>
             </div>
         </section>
         <div class="camera-preview" aria-label="Camera preview">
@@ -398,6 +481,7 @@
         </a>
     </footer>
     <canvas id="capture-canvas" hidden></canvas>
+    <script src="ASSETS/frame-image-data.js"></script>
     <script>
         const cameraVideo = document.getElementById("camera-video");
         const cameraStatus = document.getElementById("camera-status");
@@ -406,10 +490,11 @@
         const downloadButton = document.getElementById("download-button");
         const photoCount = document.getElementById("photo-count");
         const photoFrameResult = document.getElementById("photo-frame-result");
+        const photoFrameSlotNumbers = document.querySelectorAll(".photo-frame__slot-number");
         const captureCanvas = document.getElementById("capture-canvas");
         const countdownOverlay = document.getElementById("countdown-overlay");
         const frameTemplate = new Image();
-        frameTemplate.src = "ASSETS/FRAME 1.png";
+        frameTemplate.src = window.photoBoothFrameDataUrl;
         const photos = Array(8).fill(null);
         // Transparent window bounds in the 900x1720 frame asset.
         const frameWindows = [
@@ -426,15 +511,32 @@
         let captureGeneration = 0;
         let isCountingDown = false;
 
+        function waitForImageLoad(image) {
+            if (image.complete) {
+                if (image.naturalWidth > 0) return Promise.resolve(image);
+                return Promise.reject(new Error("Could not load the photobooth image."));
+            }
+
+            return new Promise((resolve, reject) => {
+                image.addEventListener("load", () => resolve(image), { once: true });
+                image.addEventListener("error", () => reject(new Error("Could not load the photobooth image.")), {
+                    once: true
+                });
+            });
+        }
+
         function updatePhotoControls() {
             const capturedCount = photos.filter(Boolean).length;
             photoCount.textContent = `${capturedCount}/${photos.length}`;
+            photos.forEach((photo, index) => {
+                photoFrameSlotNumbers[index].hidden = Boolean(photo);
+            });
             captureButton.disabled = !cameraStream || capturedCount === photos.length || isCountingDown;
             downloadButton.disabled = capturedCount === 0;
         }
 
         async function createFramedCanvas() {
-            await frameTemplate.decode();
+            await waitForImageLoad(frameTemplate);
             const photoSnapshot = photos.slice();
 
             const canvas = document.createElement("canvas");
@@ -463,7 +565,7 @@
 
                 const image = new Image();
                 image.src = photoSnapshot[index];
-                await image.decode();
+                await waitForImageLoad(image);
                 const scale = Math.max(width / image.width, height / image.height);
                 const sourceWidth = width / scale;
                 const sourceHeight = height / scale;
@@ -484,7 +586,8 @@
             } catch (error) {
                 console.error("Could not update the photo frame preview:", error);
                 cameraStatus.hidden = false;
-                cameraStatus.textContent = "Could not update the frame preview. Check FRAME 1.png.";
+                const reason = error instanceof Error ? error.message : String(error);
+                cameraStatus.textContent = `Could not update the frame preview: ${reason}`;
             }
         }
 
