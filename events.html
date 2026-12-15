@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <title>Previous Events | LOCKER42_ID</title>
+    <style>
+        :root {
+            --booth-pink: #ef4e9e;
+            --panel-background: #df83a6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        @keyframes page-enter {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background: #09070b url("ASSETS/background.png") center / cover no-repeat;
+            font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+            animation: page-enter 600ms ease-out both;
+        }
+
+        .masthead {
+            min-height: clamp(34px, 5vh, 42px);
+            display: grid;
+            place-items: center;
+            background: var(--booth-pink);
+            color: #fff;
+        }
+
+        .masthead a {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            padding-left: 1em;
+            color: inherit;
+            font-family: Arial, sans-serif;
+            font-size: clamp(10px, 2.4vw, 15px);
+            font-weight: 300;
+            letter-spacing: 1em;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        .events-page {
+            width: min(92vw, 1040px);
+            margin: clamp(18px, 4vh, 36px) auto;
+            flex: 1;
+        }
+
+        .events-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: clamp(10px, 1.5vw, 16px);
+            padding: 10px clamp(12px, 2vw, 20px);
+            border: 2px solid #fff;
+            background: var(--booth-pink);
+            color: #fff;
+        }
+
+        .events-heading h1 {
+            margin: 0;
+            font-size: clamp(18px, 2.5vw, 30px);
+            letter-spacing: 0.12em;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .archive-link {
+            flex: 0 0 auto;
+            padding: 8px 12px;
+            border: 2px solid #fff;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            font-size: clamp(11px, 1.2vw, 14px);
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+            text-transform: uppercase;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .archive-link:hover {
+            background: #fff;
+            color: var(--booth-pink);
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: clamp(8px, 1vw, 12px);
+        }
+
+        .events-grid .event-gallery-status {
+            grid-column: 1 / -1;
+            padding: 16px;
+            border: 2px solid #fff;
+            background: var(--panel-background);
+            color: #fff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .event-card {
+            min-height: clamp(140px, 23vh, 210px);
+            position: relative;
+            display: grid;
+            align-content: center;
+            justify-items: center;
+            gap: 9px;
+            overflow: hidden;
+            padding: 18px 14px;
+            border: 2px solid #fff;
+            background-color: var(--panel-background);
+            color: #fff;
+            text-align: center;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .event-card:hover {
+            transform: scale(0.98);
+        }
+
+        .event-card:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 3px;
+        }
+
+        .event-card::after {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgb(9 7 11 / 48%), rgb(9 7 11 / 48%));
+            content: "";
+        }
+
+        .event-card__cover {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .event-card h2,
+        .event-card p {
+            position: relative;
+            z-index: 1;
+        }
+
+        .event-card__number {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            z-index: 1;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+        }
+
+        .event-card h2 {
+            margin: 0;
+            font-size: clamp(15px, 1.6vw, 21px);
+            letter-spacing: 0.05em;
+            line-height: 1.15;
+            text-transform: uppercase;
+            -webkit-text-stroke: 0.5px #994465;
+        }
+
+        .event-card p {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            font-size: clamp(11px, 1.1vw, 13px);
+            line-height: 1.35;
+        }
+
+        .social-footer {
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(18px, 3vw, 28px);
+            padding: 8px;
+        }
+
+        .social-footer__icon {
+            width: 22px;
+            height: 22px;
+            display: grid;
+            place-items: center;
+            color: var(--booth-pink);
+            font-size: 22px;
+            line-height: 1;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .social-footer__icon:hover {
+            color: #f091c0;
+            transform: scale(1.2);
+        }
+
+        @media (max-width: 800px) {
+            .events-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .events-page {
+                width: min(92vw, 420px);
+                margin: 16px auto;
+            }
+
+            .events-heading {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .events-grid {
+                gap: 8px;
+            }
+
+            .event-card {
+                min-height: clamp(128px, 22svh, 170px);
+                padding: 16px 10px;
+            }
+
+            .event-card h2 {
+                font-size: clamp(13px, 4vw, 18px);
+            }
+        }
+
+        @media (max-width: 360px) {
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="masthead">
+        <a href="index.html">LOCKER42_ID</a>
+    </header>
+    <main class="events-page">
+        <div class="events-heading">
+            <h1>Previous Events</h1>
+        </div>
+        <section class="events-grid" id="events-grid" aria-label="Previous events">
+        </section>
+    </main>
+    <footer class="social-footer" aria-label="Social media">
+        <a class="social-footer__icon" href="https://x.com/locker42_id" aria-label="X">
+            <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+        </a>
+        <a class="social-footer__icon" href="https://instagram.com/locker42_id" aria-label="Instagram">
+            <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+        </a>
+        <a class="social-footer__icon" href="https://www.tiktok.com/@locker42_id" aria-label="TikTok">
+            <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+        </a>
+    </footer>
+    <script src="ASSETS/event%20archive/event-data.js"></script>
+    <script src="event-pages.js"></script>
+</body>
+
+</html>
